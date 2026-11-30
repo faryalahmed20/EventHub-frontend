@@ -1,4 +1,6 @@
 import 'package:eventhub/constants/colors.dart';
+import 'package:eventhub/constants/images.dart';
+import 'package:eventhub/controller/exploreController.dart';
 import 'package:eventhub/models/eventModel.dart';
 import 'package:eventhub/views/eventDetails.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +9,8 @@ import 'package:get/get.dart';
 class ExploreEvents extends StatelessWidget {
   ExploreEvents({super.key});
 
-  final controller = Get.put(MyEventController());
+  final MyEventController controller = Get.put(MyEventController());
+  final ExploreController exploreController = Get.put(ExploreController());
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +24,10 @@ class ExploreEvents extends StatelessWidget {
         leading: const BackButton(),
         title: const Text(
           'Explore Events',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: const [
           Padding(
@@ -44,95 +50,120 @@ class ExploreEvents extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: AppColors.border, width: 2),
+                  border: Border.all(
+                    color: AppColors.border,
+                    width: 2,
+                  ),
                 ),
-                child: Expanded(
-                  child: TextField(
-                    style: TextStyle(color: AppColors.primary),
-                    decoration: InputDecoration(
-                      hintText: 'Search events',
-                      hintStyle: TextStyle(color: AppColors.captionText),
-                      border: InputBorder.none,
-                      
-                    ),
+                child: TextField(
+                  style: TextStyle(color: AppColors.primary),
+                  decoration: InputDecoration(
+                    hintText: 'Search events',
+                    hintStyle: TextStyle(color: AppColors.captionText),
+                    border: InputBorder.none,
                   ),
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'All',
-                      style: TextStyle(
-                        color: AppColors.onPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 7,
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Tech',
-                      style: TextStyle(
+                      decoration: BoxDecoration(
                         color: AppColors.primary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'All',
+                        style: TextStyle(
+                          color: AppColors.onPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Workshops',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'Tech',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'Workshops',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 14),
               Expanded(
                 child: Obx(() {
+                  if (exploreController.isLoading.value) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
+
+                  final error = exploreController.errorMessage.value;
+
+                  if (error.isNotEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(error, textAlign: TextAlign.center),
+                          TextButton(
+                            onPressed: exploreController.fetchEvents,
+                            child: const Text('Try again'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
                   final events = <Eventmodel>[
-                    const Eventmodel(
-                      event: 'Tech Summit 2026',
-                      category: 'Tech',
-                      venue: 'Expo Center, Karachi',
-                      description: 'Tech talks and networking in Karachi.',
-                      totalTickets: 100,
-                      ticketPrice: 2000,
-                    ),
+                    ...exploreController.events,
                     ...controller.events,
                   ];
+
+                  if (events.isEmpty) {
+                    return const Center(
+                      child: Text('No events found'),
+                    );
+                  }
 
                   return ListView.builder(
                     itemCount: events.length,
@@ -161,7 +192,7 @@ class ExploreEvents extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(22),
                                     image: const DecorationImage(
                                       image: AssetImage(
-                                        'assets/images/event image.png',
+                                        Images.eventImage,
                                       ),
                                       fit: BoxFit.cover,
                                     ),

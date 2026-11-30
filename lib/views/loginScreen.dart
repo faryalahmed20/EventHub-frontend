@@ -1,24 +1,21 @@
 import 'package:eventhub/constants/colors.dart';
 import 'package:eventhub/controller/loginController.dart';
-
-import 'package:eventhub/views/organizersEventScreen.dart';
 import 'package:eventhub/views/resetPassword.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 
-class Organizerlogin extends StatefulWidget {
-  Organizerlogin({super.key});
+class LoginScreen extends StatefulWidget {
+  LoginScreen({super.key});
 
   @override
-  State<Organizerlogin> createState() => _OrganizerloginState();
+  State<LoginScreen> createState() => _OrganizerloginState();
 }
 
-class _OrganizerloginState extends State<Organizerlogin> {
+class _OrganizerloginState extends State<LoginScreen> {
   final LoginController controller = Get.put(LoginController());
-  static const Organizeremail = "organizer@gmail.com";
-  static const OrganizerPassword = "123456";
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +30,7 @@ class _OrganizerloginState extends State<Organizerlogin> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Logo
+                
                 Container(
                   height: 55,
                   width: 55,
@@ -50,7 +47,7 @@ class _OrganizerloginState extends State<Organizerlogin> {
 
                 const SizedBox(height: 28),
 
-                // Heading
+               
                 Text(
                   "Welcome back!",
                   style: GoogleFonts.sora(
@@ -62,7 +59,7 @@ class _OrganizerloginState extends State<Organizerlogin> {
 
                 const SizedBox(height: 8),
 
-                // Subtitle
+               
                 Text(
                   "Login to continue exploring amazing events.",
                   style: GoogleFonts.dmSans(
@@ -73,7 +70,7 @@ class _OrganizerloginState extends State<Organizerlogin> {
 
                 const SizedBox(height: 32),
 
-                // Email Label
+              
                 Text(
                   "Email",
                   style: GoogleFonts.dmSans(
@@ -85,7 +82,7 @@ class _OrganizerloginState extends State<Organizerlogin> {
 
                 const SizedBox(height: 8),
 
-                // Email Field
+               
                 TextField(
                   controller: controller.emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -117,7 +114,7 @@ class _OrganizerloginState extends State<Organizerlogin> {
 
                 const SizedBox(height: 20),
 
-                // Password Label
+             
                 Text(
                   "Password",
                   style: GoogleFonts.dmSans(
@@ -177,7 +174,7 @@ class _OrganizerloginState extends State<Organizerlogin> {
 
                 const SizedBox(height: 8),
 
-                // Forgot Password
+               
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
@@ -197,28 +194,14 @@ class _OrganizerloginState extends State<Organizerlogin> {
 
                 const SizedBox(height: 16),
 
-                // Login Button
+                
                 SizedBox(
                   width: double.infinity,
                   height: 54,
 
                   child: ElevatedButton(
                     onPressed: () {
-                      final email = controller.emailController.text.trim().toLowerCase();
-                      final password = controller.passwordController.text.trim();
-                      if(email != Organizeremail){
-                        Get.snackbar("Invalid Email", "Login with Registerd Email");
-                        return;
-                      }
-                      else if(password != OrganizerPassword){
-                        Get.snackbar("Invalid Password", "Enter valid password");
-                        return;
-                      }
-                      else{
-                        Get.snackbar("Success", "Login Successfully");
-                      }
-                      Get.offAll(()=>Organizerseventscreen());
-                      return controller.login(); 
+                      controller.login();
                     },
 
                     style: ElevatedButton.styleFrom(

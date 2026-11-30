@@ -1,4 +1,6 @@
 import 'package:eventhub/constants/colors.dart';
+import 'package:eventhub/constants/images.dart';
+import 'package:eventhub/controller/bookTicketsController.dart';
 import 'package:eventhub/views/checkOut.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -12,34 +14,7 @@ class BookTickets extends StatefulWidget {
 
 class _BookTicketsState extends State<BookTickets> {
   TextEditingController controller = TextEditingController();
-  RxInt count = 0.obs;
-  RxInt amount = 0.obs;
-  RxInt vipcount = 0.obs;
-  RxInt vipamount = 0.obs;
-
-  void increment() {
-    count.value++;
-    amount.value += 2000;
-  }
-
-  void decrement() {
-    if (count.value > 0) {
-      count.value--;
-      amount.value -= 2000;
-    }
-  }
-
-  void vipincrement() {
-    vipcount.value++;
-    vipamount.value += 4000;
-  }
-
-  void vipdecrement() {
-    if (vipcount.value > 0) {
-      vipcount.value--;
-      vipamount.value -= 4000;
-    }
-  }
+  final bookTickets = Get.put(Bookticketscontroller());
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +56,7 @@ class _BookTicketsState extends State<BookTickets> {
                                 borderRadius: BorderRadius.circular(22),
                                 image: const DecorationImage(
                                   image: AssetImage(
-                                    'assets/images/event image.png',
+                                    Images.eventImage,
                                   ),
                                   fit: BoxFit.cover,
                                 ),
@@ -192,7 +167,7 @@ class _BookTicketsState extends State<BookTickets> {
                               radius: 17,
                               backgroundColor: AppColors.sageLight,
                               child: InkWell(
-                                onTap: decrement,
+                                onTap: bookTickets.decrement,
                                 child: Icon(
                                   Icons.remove,
                                   size: 16,
@@ -203,7 +178,7 @@ class _BookTicketsState extends State<BookTickets> {
                             SizedBox(width: 12),
                             Obx(
                               () => Text(
-                                '${count.value}',
+                                '${bookTickets.count.value}',
                                 style: TextStyle(
                                   color: AppColors.primary,
                                   fontWeight: FontWeight.bold,
@@ -215,7 +190,7 @@ class _BookTicketsState extends State<BookTickets> {
                               radius: 17,
                               backgroundColor: AppColors.sageLight,
                               child: InkWell(
-                                onTap: increment,
+                                onTap: bookTickets.increment,
                                 child: Icon(
                                   Icons.add,
                                   size: 16,
@@ -263,7 +238,7 @@ class _BookTicketsState extends State<BookTickets> {
                               radius: 17,
                               backgroundColor: AppColors.sageLight,
                               child: InkWell(
-                                onTap: vipdecrement,
+                                onTap: bookTickets.vipdecrement,
                                 child: Icon(
                                   Icons.remove,
                                   size: 16,
@@ -274,7 +249,7 @@ class _BookTicketsState extends State<BookTickets> {
                             SizedBox(width: 12),
                             Obx(
                               () => Text(
-                                '${vipcount.value}',
+                                '${bookTickets.vipcount.value}',
                                 style: TextStyle(
                                   color: AppColors.primary,
                                   fontWeight: FontWeight.bold,
@@ -286,7 +261,7 @@ class _BookTicketsState extends State<BookTickets> {
                               radius: 17,
                               backgroundColor: AppColors.sageLight,
                               child: InkWell(
-                                onTap: vipincrement,
+                                onTap: bookTickets.vipincrement,
                                 child: Icon(
                                   Icons.add,
                                   size: 16,
@@ -313,7 +288,7 @@ class _BookTicketsState extends State<BookTickets> {
                             ),
                             Obx(
                               () => Text(
-                                'Rs. ${amount.value + vipamount.value}',
+                                'Rs. ${bookTickets.amount.value + bookTickets.vipamount.value}',
                                 style: const TextStyle(
                                   color: AppColors.primary,
                                   fontSize: 17,

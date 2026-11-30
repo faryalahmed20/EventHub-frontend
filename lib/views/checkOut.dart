@@ -1,4 +1,5 @@
 import 'package:eventhub/constants/colors.dart';
+import 'package:eventhub/constants/images.dart';
 import 'package:eventhub/views/bookingConfirmation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -45,7 +46,7 @@ class Checkout extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(22),
                                 image: const DecorationImage(
                                   image: AssetImage(
-                                    'assets/images/event image.png',
+                                    Images.eventImage,
                                   ),
                                   fit: BoxFit.cover,
                                 ),

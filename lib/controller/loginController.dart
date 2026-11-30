@@ -1,3 +1,4 @@
+import 'package:eventhub/views/bottomNavigationBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -24,6 +25,9 @@ class LoginController extends GetxController {
         "Please enter email and password",
       );
       return;
+    }
+    else{
+      Get.to(()=>Bottomnavigationbar());
     }
   }
 

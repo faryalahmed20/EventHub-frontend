@@ -1,4 +1,5 @@
 import 'package:eventhub/constants/colors.dart';
+import 'package:eventhub/constants/images.dart';
 import 'package:flutter/material.dart';
 
 class Mybookings extends StatefulWidget {
@@ -88,7 +89,7 @@ class _MybookingsState extends State<Mybookings> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(22),
                           image: const DecorationImage(
-                            image: AssetImage('assets/images/event image.png'),
+                            image: AssetImage(Images.eventImage),
                             fit: BoxFit.cover,
                           ),
                         ),

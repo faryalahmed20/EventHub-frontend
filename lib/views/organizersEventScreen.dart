@@ -1,4 +1,5 @@
 import 'package:eventhub/constants/colors.dart';
+import 'package:eventhub/constants/images.dart';
 import 'package:eventhub/models/eventModel.dart';
 import 'package:eventhub/views/createEvent.dart';
 import 'package:flutter/material.dart';
@@ -55,8 +56,7 @@ class _OrganizerseventscreenState extends State<Organizerseventscreen> {
                         borderRadius: BorderRadius.circular(20),
                         
                         image: DecorationImage(
-                          image: AssetImage(
-                            'assets/images/event image.png',),
+                          image: AssetImage(Images.eventImage),
                             fit: BoxFit.cover
                         ),
                       ),

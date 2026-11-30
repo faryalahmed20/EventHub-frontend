@@ -38,7 +38,7 @@ class NotificationsScreen extends StatelessWidget {
         child: Column(
           children: [
 
-            // Notification 1
+           
             Container(
               width: double.infinity,
               margin: const EdgeInsets.symmetric(
@@ -59,7 +59,7 @@ class NotificationsScreen extends StatelessWidget {
               ),
             ),
 
-            // Notification 2 useeeee
+          
             Container( 
               width: double.infinity,
               margin: const EdgeInsets.symmetric(
@@ -80,7 +80,7 @@ class NotificationsScreen extends StatelessWidget {
               ),
             ),
 
-            // Notification 3  useeeeeeee
+            
             Container(
               width: double.infinity,
               margin: const EdgeInsets.symmetric(

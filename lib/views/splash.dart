@@ -1,5 +1,5 @@
 import 'package:eventhub/constants/colors.dart';
-import 'package:eventhub/views/roleSelectionScreen.dart';
+import 'package:eventhub/views/loginScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -17,7 +17,8 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     Future.delayed(const Duration(seconds: 3), () {
       if (!mounted) return;
-      Get.offAll(() => Roleselection());
+       print('Navigating to LoginScreen');
+      Get.offAll(() => LoginScreen());
     });
   }
 

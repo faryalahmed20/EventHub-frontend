@@ -1,5 +1,5 @@
-
 import 'package:eventhub/constants/colors.dart';
+import 'package:eventhub/constants/images.dart';
 import 'package:eventhub/views/bookTickets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -25,7 +25,7 @@ class EventDetails extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(18, 54, 18, 0),
                       decoration: const BoxDecoration(
                         image: DecorationImage(
-                          image: AssetImage('assets/images/event image.png'),
+                          image: AssetImage(Images.eventImage),
                           fit: BoxFit.cover,
                         ),
                       ),

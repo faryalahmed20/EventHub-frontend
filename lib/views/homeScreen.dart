@@ -1,33 +1,34 @@
 import 'package:eventhub/constants/colors.dart';
+import 'package:eventhub/constants/images.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatelessWidget {
    HomeScreen({super.key});
   final events = [
-      (
-        title: 'Tech Summit 2026',
-        date: 'Dec 12, 2026',
-        venue: 'Expo Center, Karachi',
-        price: 'Rs. 2,000',
-        icon: Icons.favorite,
-        iconColor: AppColors.accentRed,
-      ),
-      (
-        title: 'AI Conference 2026',
-        date: 'Dec 18, 2026',
-        venue: 'Beach View, Karachi',
-        price: 'Rs. 3,000',
-        icon: Icons.favorite_border,
-        iconColor: AppColors.mutedText,
-      ),
-      (
-        title: 'UI/UX Workshop 2026',
-        date: 'Dec 20, 2026',
-        venue: 'Expo Center, Karachi',
-        price: 'Rs. 1,500',
-        icon: Icons.favorite_border,
-        iconColor: AppColors.mutedText,
-      ),
+      // (
+      //   title: 'Tech Summit 2026',
+      //   date: 'Dec 12, 2026',
+      //   venue: 'Expo Center, Karachi',
+      //   price: 'Rs. 2,000',
+      //   icon: Icons.favorite,
+      //   iconColor: AppColors.accentRed,
+      // ),
+      // (
+      //   title: 'AI Conference 2026',
+      //   date: 'Dec 18, 2026',
+      //   venue: 'Beach View, Karachi',
+      //   price: 'Rs. 3,000',
+      //   icon: Icons.favorite_border,
+      //   iconColor: AppColors.mutedText,
+      // ),
+      // (
+      //   title: 'UI/UX Workshop 2026',
+      //   date: 'Dec 20, 2026',
+      //   venue: 'Expo Center, Karachi',
+      //   price: 'Rs. 1,500',
+      //   icon: Icons.favorite_border,
+      //   iconColor: AppColors.mutedText,
+      // ),
     ];
 
   @override
@@ -87,7 +88,7 @@ class HomeScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(38),
                   image: const DecorationImage(
-                    image: AssetImage('assets/images/event image.png'),
+                    image: AssetImage(Images.eventImage),
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -242,7 +243,7 @@ class HomeScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(22),
                           image: const DecorationImage(
-                            image: AssetImage('assets/images/event image.png'),
+                            image: AssetImage(Images.eventImage),
                             fit: BoxFit.cover,
                           ),
                         ),

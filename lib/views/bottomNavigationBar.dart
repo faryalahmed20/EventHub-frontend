@@ -1,12 +1,7 @@
-
 import 'package:eventhub/constants/colors.dart';
 import 'package:eventhub/views/explore.dart';
-
-
 import 'package:eventhub/views/homeScreen.dart';
-
 import 'package:eventhub/views/myBookings.dart';
-
 import 'package:eventhub/views/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -31,8 +26,6 @@ class _BottomnavigationbarState extends State<Bottomnavigationbar> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-
-      
       body: Obx(()=>screens[currentindex.value]),
       bottomNavigationBar:Obx(()=>BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
