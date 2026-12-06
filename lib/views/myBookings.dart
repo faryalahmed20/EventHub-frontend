@@ -1,5 +1,5 @@
+
 import 'package:eventhub/constants/colors.dart';
-import 'package:eventhub/constants/images.dart';
 import 'package:flutter/material.dart';
 
 class Mybookings extends StatefulWidget {
@@ -43,29 +43,23 @@ class _MybookingsState extends State<Mybookings> {
                   children: [
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: (){},
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.blue,
                           foregroundColor: Colors.white,
                         ),
-                        child: const Text(
-                          'Upcoming',
-                          style: TextStyle(fontSize: 12),
-                        ),
+                        child: const Text('Upcoming', style: TextStyle(fontSize: 12)),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: (){},
                         style: ElevatedButton.styleFrom(
                           disabledBackgroundColor: const Color(0xFFFBF8F2),
                           disabledForegroundColor: const Color(0xFF738398),
                         ),
-                        child: const Text(
-                          'Past',
-                          style: TextStyle(fontSize: 12),
-                        ),
+                        child: const Text('Past', style: TextStyle(fontSize: 12)),
                       ),
                     ),
                   ],
@@ -89,7 +83,7 @@ class _MybookingsState extends State<Mybookings> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(22),
                           image: const DecorationImage(
-                            image: AssetImage(Images.eventImage),
+                            image: AssetImage('assets/images/event image.png'),
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -124,7 +118,7 @@ class _MybookingsState extends State<Mybookings> {
                                     'Dec 12, 2026 • 6:00 PM',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: AppColors.captionText,
+                                      color:AppColors.captionText,
                                     ),
                                   ),
                                 ),
@@ -183,8 +177,9 @@ class _MybookingsState extends State<Mybookings> {
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: const [
                       BoxShadow(
-                        color: AppColors.black05,
-                        
+                        color: Color(0x14000000),
+                        blurRadius: 16,
+                        offset: Offset(0, 6),
                       ),
                     ],
                   ),
@@ -195,7 +190,7 @@ class _MybookingsState extends State<Mybookings> {
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                         decoration: BoxDecoration(
                           color: AppColors.blue,
-                          borderRadius: BorderRadius.circular(20),
+                         borderRadius: BorderRadius.circular(20)
                         ),
                         child: const Column(
                           children: [
@@ -252,7 +247,7 @@ class _MybookingsState extends State<Mybookings> {
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton.icon(
-                                onPressed: () {},
+                                onPressed:(){},
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.blue,
                                   foregroundColor: AppColors.border,
@@ -261,10 +256,7 @@ class _MybookingsState extends State<Mybookings> {
                                   Icons.file_download_outlined,
                                   size: 17,
                                 ),
-                                label: const Text(
-                                  'Download Ticket',
-                                  style: TextStyle(fontSize: 12),
-                                ),
+                                label: const Text('Download Ticket', style: TextStyle(fontSize: 12)),
                               ),
                             ),
                             const SizedBox(height: 6),

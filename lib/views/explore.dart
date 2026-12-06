@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:eventhub/constants/api_constants.dart';
+import 'package:http/http.dart' as http;
 import 'package:eventhub/constants/colors.dart';
 import 'package:eventhub/constants/images.dart';
 import 'package:eventhub/controller/exploreController.dart';
@@ -6,8 +10,57 @@ import 'package:eventhub/views/eventDetails.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ExploreEvents extends StatelessWidget {
-  ExploreEvents({super.key});
+class ExploreEvents extends StatefulWidget {
+  const ExploreEvents({super.key});
+
+  @override
+  State<ExploreEvents> createState() => _ExploreEventsState();
+}
+
+class _ExploreEventsState extends State<ExploreEvents> {
+  final search = TextEditingController();
+  String query = '';
+  String selected = 'all';
+  List<String> categoryNames = const [
+    'Arts', 'Business', 'Music', 'Sports', 'Tech', 'Workshops',
+  ];
+
+  String categoryKey(String name) {
+    final key = name.trim().toLowerCase();
+    if (key == 'tech event') return 'tech';
+    if (key == 'workshop') return 'workshops';
+    return key;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadCategories();
+  }
+
+  Future<void> loadCategories() async {
+    try {
+      final response = await http.get(
+        Uri.parse(ApiConstants.categories),
+        headers: {'ngrok-skip-browser-warning': 'true'},
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) return;
+      final body = jsonDecode(response.body);
+      if (body is! Map || body['data'] is! List) return;
+      final names = (body['data'] as List).whereType<Map>()
+          .map((row) => row['name']).whereType<String>().toList();
+      if (mounted) setState(() => categoryNames = [...categoryNames, ...names]);
+    } catch (error) {
+      debugPrint('Explore categories: $error');
+    }
+  }
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
 
   final MyEventController controller = Get.put(MyEventController());
   final ExploreController exploreController = Get.put(ExploreController());
@@ -42,92 +95,62 @@ class ExploreEvents extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: AppColors.border,
-                    width: 2,
-                  ),
-                ),
-                child: TextField(
-                  style: TextStyle(color: AppColors.primary),
-                  decoration: InputDecoration(
-                    hintText: 'Search events',
-                    hintStyle: TextStyle(color: AppColors.captionText),
-                    border: InputBorder.none,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: SizedBox(
+                  height: 42,
+                  child: TextField(
+                    controller: search,
+                    onChanged: (value) => setState(() => query = value),
+                    textAlignVertical: TextAlignVertical.center,
+                    style: const TextStyle(fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: 'Search events',
+                      isDense: true,
+                      filled: true,
+                      fillColor: AppColors.surface,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                      prefixIcon: const Icon(Icons.search, size: 19),
+                      suffixIcon: query.isEmpty ? null : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close, size: 18),
+                        onPressed: () {
+                          search.clear();
+                          setState(() => query = '');
+                        },
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 7,
+              const SizedBox(height: 8),
+              Obx(() {
+                final labels = <String, String>{'all': 'All'};
+                for (final name in [
+                  ...categoryNames,
+                  ...exploreController.events.map((event) => event.category),
+                  ...controller.events.map((event) => event.category),
+                ]) {
+                  final key = categoryKey(name);
+                  if (key.isNotEmpty) labels.putIfAbsent(key, () => name.trim());
+                }
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: labels.entries.map((entry) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(entry.value),
+                        selected: selected == entry.key,
+                        onSelected: (_) => setState(() => selected = entry.key),
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        'All',
-                        style: TextStyle(
-                          color: AppColors.onPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        'Tech',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        'Workshops',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                    )).toList(),
+                  ),
+                );
+              }),
               const SizedBox(height: 14),
               Expanded(
                 child: Obx(() {
@@ -154,10 +177,16 @@ class ExploreEvents extends StatelessWidget {
                     );
                   }
 
+                  final term = query.trim().toLowerCase();
                   final events = <Eventmodel>[
                     ...exploreController.events,
                     ...controller.events,
-                  ];
+                  ].where((item) {
+                    final category = categoryKey(item.category);
+                    if (selected != 'all' && selected != category) return false;
+                    return [item.event, item.category, category, item.venue]
+                        .any((field) => field.toLowerCase().contains(term));
+                  }).toList();
 
                   if (events.isEmpty) {
                     return const Center(
@@ -175,7 +204,7 @@ class ExploreEvents extends StatelessWidget {
                         child: InkWell(
                           borderRadius: BorderRadius.circular(30),
                           onTap: () {
-                            Get.to(() => EventDetails());
+                            Get.to(() => EventDetails(event: item));
                           },
                           child: Container(
                             padding: const EdgeInsets.all(10),
@@ -260,7 +289,7 @@ class ExploreEvents extends StatelessWidget {
                                         children: [
                                           Expanded(
                                             child: Text(
-                                              'Rs. ${item.ticketPrice.toStringAsFixed(2)}',
+                                              item.displayPrice,
                                               style: const TextStyle(
                                                 color: AppColors.primary,
                                                 fontSize: 15,

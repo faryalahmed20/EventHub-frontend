@@ -1,40 +1,92 @@
+import 'dart:convert';
+
+import 'package:eventhub/constants/api_constants.dart';
 import 'package:eventhub/constants/colors.dart';
 import 'package:eventhub/constants/images.dart';
+import 'package:eventhub/models/eventModel.dart';
+import 'package:eventhub/views/eventDetails.dart';
+import 'package:eventhub/views/notification.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 
-class HomeScreen extends StatelessWidget {
-   HomeScreen({super.key});
-  final events = [
-      // (
-      //   title: 'Tech Summit 2026',
-      //   date: 'Dec 12, 2026',
-      //   venue: 'Expo Center, Karachi',
-      //   price: 'Rs. 2,000',
-      //   icon: Icons.favorite,
-      //   iconColor: AppColors.accentRed,
-      // ),
-      // (
-      //   title: 'AI Conference 2026',
-      //   date: 'Dec 18, 2026',
-      //   venue: 'Beach View, Karachi',
-      //   price: 'Rs. 3,000',
-      //   icon: Icons.favorite_border,
-      //   iconColor: AppColors.mutedText,
-      // ),
-      // (
-      //   title: 'UI/UX Workshop 2026',
-      //   date: 'Dec 20, 2026',
-      //   venue: 'Expo Center, Karachi',
-      //   price: 'Rs. 1,500',
-      //   icon: Icons.favorite_border,
-      //   iconColor: AppColors.mutedText,
-      // ),
-    ];
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<Eventmodel> events = [];
+  bool loadingEvents = true;
+  bool eventError = false;
+  bool expanded = false;
+  int request = 0;
+  int page = 1;
+  bool more = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadEvents();
+  }
+
+  Future<List<Map<String, dynamic>>> fetch(Uri url) async {
+    final response = await http.get(url, headers: {
+      'Accept': 'application/json',
+      'ngrok-skip-browser-warning': 'true',
+    }).timeout(const Duration(seconds: 15));
+    final json = jsonDecode(response.body);
+    if (response.statusCode != 200 || json['success'] != true) {
+      throw Exception('Request failed');
+    }
+    return List<Map<String, dynamic>>.from(json['data']);
+  }
+
+  Future<void> loadEvents({int nextPage = 1}) async {
+    final current = ++request;
+    setState(() => loadingEvents = true);
+    try {
+      final uri = Uri.parse(ApiConstants.events).replace(queryParameters: {
+        'page': '$nextPage',
+        'limit': '20',
+      });
+      final rows = await fetch(uri);
+      final loaded = rows.map(Eventmodel.fromJson).toList();
+      if (!mounted || current != request) return;
+      setState(() {
+        events = [...(nextPage == 1 ? <Eventmodel>[] : events), ...loaded];
+        page = nextPage;
+        more = rows.length == 20;
+        eventError = false;
+      });
+    } catch (_) {
+      if (mounted && current == request) setState(() => eventError = true);
+    } finally {
+      if (mounted && current == request) setState(() => loadingEvents = false);
+    }
+  }
+
+  void openEvent(Eventmodel event) {
+    Get.to(() => EventDetails(event: event));
+  }
+
+  Widget photo(Eventmodel event) {
+    final url = event.imageUrl;
+    Widget fallback() => Image.asset(Images.eventImage, fit: BoxFit.cover);
+    if (url == null || url.isEmpty) return fallback();
+    return Image.network(url, fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => fallback());
+  }
 
   @override
   Widget build(BuildContext context) {
     
 
+    final banner = events.isEmpty ? null : events.first;
+    String date(Eventmodel e) => e.startsAt == null ? '' :
+        MaterialLocalizations.of(context).formatMediumDate(e.startsAt!.toLocal());
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -65,22 +117,36 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 18),
-            child: Icon(
-              Icons.notifications_none_outlined,
-              color: AppColors.primary,
-            ),
+       actions: [
+  Padding(
+    padding: const EdgeInsets.only(right: 8),
+    child: IconButton(
+      tooltip: 'Notifications',
+      icon: const Icon(
+        Icons.notifications_none_outlined,
+        color: AppColors.primary,
+      ),
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const NotificationsScreen(),
           ),
-        ],
+        );
+      },
+    ),
+  ),
+],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
           child: Column(
             children: [
-              Container(
+              if (banner != null)
+                GestureDetector(
+                  onTap: () => openEvent(banner),
+                  child: Container(
                 width: double.infinity,
                 height: 214,
                 padding: const EdgeInsets.all(16),
@@ -92,15 +158,15 @@ class HomeScreen extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Column(
+                    Expanded(child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Tech Summit 2026',
+                          banner.event, maxLines: 2, overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppColors.white,
                             fontSize: 16,
@@ -109,12 +175,12 @@ class HomeScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Innovate. Connect. Grow.',
+                          banner.description, maxLines: 2, overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: AppColors.white, fontSize: 12),
                         ),
                         SizedBox(height: 6),
                         Text(
-                          'Dec 12, 2026\nExpo Center, Karachi',
+                          [date(banner), banner.venue].where((v) => v.isNotEmpty).join('\n'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: AppColors.white,
@@ -123,8 +189,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ),
-                    CircleAvatar(
+                    )),
+                    const CircleAvatar(
                       radius: 19,
                       backgroundColor: AppColors.sage,
                       child: Icon(
@@ -135,92 +201,20 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
+              )),
               const SizedBox(height: 14),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Categories',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    'See All ',
-                    style: TextStyle(
-                      color: AppColors.success,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
+              Row(children: [
+                const Expanded(child: Text('Featured Events', style: TextStyle(
+                    color: AppColors.primary, fontSize: 15, fontWeight: FontWeight.bold))),
+                if (!expanded && events.length > 3)
+                  TextButton(onPressed: () => setState(() => expanded = true), child: const Text('See All')),
+              ]),
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: const Column(
-                        children: [
-                          Icon(Icons.web_asset_outlined, color: AppColors.primary),
-                          SizedBox(height: 6),
-                          Text('Tech', style: TextStyle(color: AppColors.text)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: const Column(
-                        children: [
-                          Icon(Icons.tune, color: AppColors.primary),
-                          SizedBox(height: 6),
-                          Text(
-                            'Workshops',
-                            style: TextStyle(color: AppColors.text),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Featured Events',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    'See All ',
-                    style: TextStyle(
-                      color: AppColors.success,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              for (final event in events)
+              if (loadingEvents) const CircularProgressIndicator()
+              else if (eventError) TextButton(onPressed: () => loadEvents(), child: const Text('Retry events'))
+              else if (events.isEmpty) const Text('No events available yet.'),
+              for (final event in (expanded ? events : events.take(3)))
+                GestureDetector(onTap: () => openEvent(event), child:
                 Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(10),
@@ -237,17 +231,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        width: 76,
-                        height: 96,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(22),
-                          image: const DecorationImage(
-                            image: AssetImage(Images.eventImage),
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
+                      ClipRRect(borderRadius: BorderRadius.circular(22),
+                        child: SizedBox(width: 76, height: 96, child: photo(event))),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -255,7 +240,7 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Center(
                               child: Text(
-                                event.title,
+                                event.event,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: AppColors.primary,
@@ -275,7 +260,7 @@ class HomeScreen extends StatelessWidget {
                                 const SizedBox(width: 5),
                                 Expanded(
                                   child: Text(
-                                    event.date,
+                                    date(event),
                                     style: const TextStyle(
                                       color: AppColors.mutedText,
                                       fontSize: 12,
@@ -309,7 +294,7 @@ class HomeScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  event.price,
+                                  event.displayPrice,
                                   style: const TextStyle(
                                     color: AppColors.primary,
                                     fontSize: 15,
@@ -317,8 +302,8 @@ class HomeScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Icon(
-                                  event.icon,
-                                  color: event.iconColor,
+                                  Icons.favorite_border,
+                                  color: AppColors.mutedText,
                                   size: 18,
                                 ),
                               ],
@@ -328,7 +313,9 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
+                )),
+              if (expanded && more && !loadingEvents && !eventError)
+                TextButton(onPressed: () => loadEvents(nextPage: page + 1), child: const Text('Load more')),
             ],
           ),
         ),

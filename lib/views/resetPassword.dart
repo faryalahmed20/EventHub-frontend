@@ -1,6 +1,5 @@
-
 import 'package:eventhub/constants/colors.dart';
-import 'package:eventhub/controller/resetController.dart';
+import 'package:eventhub/controller/authController.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,14 +14,14 @@ class ResetPasswordScreen extends StatefulWidget {
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
-  final ResetPasswordController controller =
-      Get.put(ResetPasswordController());
+  final controller = Get.find<AuthController>();
+      
 
-  final emailController = TextEditingController();
+  
 
   @override
   void dispose() {
-    emailController.dispose();
+   
     super.dispose();
   }
 
@@ -108,7 +107,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
                 // Email Field
                 TextField(
-                  controller: controller.emailController,
+                  controller: controller.resetEmailController,
                   keyboardType: TextInputType.emailAddress,
 
                   decoration: InputDecoration(

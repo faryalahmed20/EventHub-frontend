@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       title: 'Event Hub',
-      home: const SplashScreen(),
+      home:const SplashScreen(),
       getPages: [
         GetPage(
           name: '/Bottomnavigationbar',

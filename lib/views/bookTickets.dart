@@ -1,23 +1,49 @@
 import 'package:eventhub/constants/colors.dart';
 import 'package:eventhub/constants/images.dart';
 import 'package:eventhub/controller/bookTicketsController.dart';
+import 'package:eventhub/models/eventModel.dart';
 import 'package:eventhub/views/checkOut.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class BookTickets extends StatefulWidget {
-  BookTickets({super.key});
+  final Eventmodel? event;
+
+  const BookTickets({super.key, this.event});
 
   @override
   State<BookTickets> createState() => _BookTicketsState();
 }
 
 class _BookTicketsState extends State<BookTickets> {
-  TextEditingController controller = TextEditingController();
-  final bookTickets = Get.put(Bookticketscontroller());
+  final bookTickets = Bookticketscontroller();
+  late final String? eventId;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final argument = Get.arguments;
+    eventId = widget.event?.id ?? (argument is String ? argument : null);
+    bookTickets.load(eventId);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final event = widget.event;
+    final start = event?.startsAt?.toLocal();
+    final currency = event?.currency ?? 'PKR';
+
+    final date = start == null
+        ? 'Date unavailable'
+        : '${MaterialLocalizations.of(context).formatMediumDate(start)}'
+            ' • ${TimeOfDay.fromDateTime(start).format(context)}';
+
+    String money(int minor) {
+      final label = currency == 'PKR' ? 'Rs.' : currency;
+      return '$label ${(minor / 100).toStringAsFixed(2)}';
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -25,7 +51,7 @@ class _BookTicketsState extends State<BookTickets> {
         foregroundColor: AppColors.primary,
         elevation: 0,
         centerTitle: true,
-        leading: const Icon(Icons.arrow_back_ios_new, size: 18),
+        leading: const BackButton(),
         title: const Text(
           'Book Tickets',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -55,61 +81,59 @@ class _BookTicketsState extends State<BookTickets> {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(22),
                                 image: const DecorationImage(
-                                  image: AssetImage(
-                                    Images.eventImage,
-                                  ),
+                                  image: AssetImage(Images.eventImage),
                                   fit: BoxFit.cover,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 12),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 children: [
                                   Text(
-                                    'Tech Summit 2026',
+                                    event?.event ?? 'Event tickets',
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       color: AppColors.primary,
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  SizedBox(height: 5),
+                                  const SizedBox(height: 5),
                                   Row(
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.calendar_today_outlined,
                                         size: 13,
                                         color: AppColors.mutedText,
                                       ),
-                                      SizedBox(width: 5),
+                                      const SizedBox(width: 5),
                                       Expanded(
                                         child: Text(
-                                          'Dec 12, 2026 • 6:00 PM',
-                                          style: TextStyle(
-                                            color: AppColors.mutedText,
+                                          date,
+                                          style: const TextStyle(
                                             fontSize: 12,
+                                            color: AppColors.mutedText,
                                           ),
                                         ),
                                       ),
                                     ],
                                   ),
-                                  SizedBox(height: 4),
+                                  const SizedBox(height: 4),
                                   Row(
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.location_on_outlined,
                                         size: 14,
                                         color: AppColors.mutedText,
                                       ),
-                                      SizedBox(width: 4),
+                                      const SizedBox(width: 4),
                                       Expanded(
                                         child: Text(
-                                          'Expo Center, Karachi',
-                                          style: TextStyle(
-                                            color: AppColors.mutedText,
+                                          event?.venue ?? 'Venue unavailable',
+                                          style: const TextStyle(
                                             fontSize: 12,
+                                            color: AppColors.mutedText,
                                           ),
                                         ),
                                       ),
@@ -131,147 +155,83 @@ class _BookTicketsState extends State<BookTickets> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(32),
-                        ),
-                        child: Row(
+                      Obx(() {
+                        if (bookTickets.loading.value) {
+                          return const CircularProgressIndicator();
+                        }
+
+                        if (bookTickets.error.value.isNotEmpty) {
+                          return Column(
+                            children: [
+                              Text(bookTickets.error.value),
+                              if (eventId != null)
+                                TextButton(
+                                  onPressed: () => bookTickets.load(eventId),
+                                  child: const Text('Try again'),
+                                ),
+                            ],
+                          );
+                        }
+
+                        if (bookTickets.types.isEmpty) {
+                          return const Text('No ticket types available.');
+                        }
+
+                        return Column(
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'General Pass',
-                                    style: TextStyle(
-                                      color: AppColors.primary,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
+                            for (final type in bookTickets.types)
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  borderRadius: BorderRadius.circular(32),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            type.name,
+                                            style: const TextStyle(
+                                              color: AppColors.primary,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          Text(
+                                            money(type.priceMinor),
+                                            style: const TextStyle(
+                                              color: AppColors.primary,
+                                              fontSize: 18,
+                                            ),
+                                          ),
+                                          Text('${type.available} available'),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    'Rs.2,000',
-                                    style: TextStyle(
-                                      color: AppColors.primary,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
+                                    IconButton(
+                                      icon: const Icon(Icons.remove),
+                                      onPressed: bookTickets.quantity(type) > 0
+                                          ? () => bookTickets.change(type, -1)
+                                          : null,
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            CircleAvatar(
-                              radius: 17,
-                              backgroundColor: AppColors.sageLight,
-                              child: InkWell(
-                                onTap: bookTickets.decrement,
-                                child: Icon(
-                                  Icons.remove,
-                                  size: 16,
-                                  color: AppColors.primary,
+                                    Text('${bookTickets.quantity(type)}'),
+                                    IconButton(
+                                      icon: const Icon(Icons.add),
+                                      onPressed: bookTickets.quantity(type) <
+                                              type.available
+                                          ? () => bookTickets.change(type, 1)
+                                          : null,
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
-                            SizedBox(width: 12),
-                            Obx(
-                              () => Text(
-                                '${bookTickets.count.value}',
-                                style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 12),
-                            CircleAvatar(
-                              radius: 17,
-                              backgroundColor: AppColors.sageLight,
-                              child: InkWell(
-                                onTap: bookTickets.increment,
-                                child: Icon(
-                                  Icons.add,
-                                  size: 16,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
                           ],
-                        ),
-                      ),
-                      SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(32),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'VIP Pass',
-                                    style: TextStyle(
-                                      color: AppColors.primary,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    'Rs. 4,000',
-                                    style: TextStyle(
-                                      color: AppColors.primary,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            CircleAvatar(
-                              radius: 17,
-                              backgroundColor: AppColors.sageLight,
-                              child: InkWell(
-                                onTap: bookTickets.vipdecrement,
-                                child: Icon(
-                                  Icons.remove,
-                                  size: 16,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 12),
-                            Obx(
-                              () => Text(
-                                '${bookTickets.vipcount.value}',
-                                style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 12),
-                            CircleAvatar(
-                              radius: 17,
-                              backgroundColor: AppColors.sageLight,
-                              child: InkWell(
-                                onTap: bookTickets.vipincrement,
-                                child: Icon(
-                                  Icons.add,
-                                  size: 16,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                        );
+                      }),
                       const SizedBox(height: 22),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -288,7 +248,7 @@ class _BookTicketsState extends State<BookTickets> {
                             ),
                             Obx(
                               () => Text(
-                                'Rs. ${bookTickets.amount.value + bookTickets.vipamount.value}',
+                                money(bookTickets.totalMinor),
                                 style: const TextStyle(
                                   color: AppColors.primary,
                                   fontSize: 17,
@@ -307,15 +267,38 @@ class _BookTicketsState extends State<BookTickets> {
               SizedBox(
                 width: double.infinity,
                 height: 50,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Get.to(() => Checkout());
-                  },
-                  style: ElevatedButton.styleFrom(
-                    disabledBackgroundColor: AppColors.primary,
-                    disabledForegroundColor: AppColors.onPrimary,
+                child: Obx(
+                  () => ElevatedButton(
+                    onPressed: bookTickets.quantities.isEmpty
+                        ? null
+                        : () async {
+                            final reserved = await Get.to(
+                              () => const Checkout(),
+                              arguments: {
+                                'eventId': eventId,
+                                'items': [
+                                  for (final entry
+                                      in bookTickets.quantities.entries)
+                                    {
+                                      'ticketTypeId': entry.key,
+                                      'quantity': entry.value,
+                                    },
+                                ],
+                                'totalMinor': bookTickets.totalMinor,
+                                'currency': currency,
+                              },
+                            );
+
+                            if (reserved == true && mounted) {
+                              await bookTickets.load(eventId);
+                            }
+                          },
+                    style: ElevatedButton.styleFrom(
+                      disabledBackgroundColor: AppColors.primary,
+                      disabledForegroundColor: AppColors.onPrimary,
+                    ),
+                    child: const Text('Review Booking'),
                   ),
-                  child: const Text('Confirm Booking'),
                 ),
               ),
             ],

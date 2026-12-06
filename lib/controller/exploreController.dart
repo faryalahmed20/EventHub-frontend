@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:eventhub/models/eventModel.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;

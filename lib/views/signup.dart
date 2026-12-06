@@ -1,5 +1,6 @@
 import 'package:eventhub/constants/colors.dart';
-import 'package:eventhub/controller/signupController.dart';
+import 'package:eventhub/controller/authController.dart';
+
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
@@ -16,7 +17,7 @@ class SignupScreen extends StatefulWidget {
 class _SignupScreenState extends State<SignupScreen> {
 
  
-  final SignupController controller = Get.put(SignupController());
+  final  controller = Get.find<AuthController>();
 
   final nameController = TextEditingController();
   final emailController = TextEditingController();
@@ -107,7 +108,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 // Full Name Field
                 TextField(
                   
-                  controller: controller.nameController,
+                  controller: controller.signupNameController,
 
                   decoration: InputDecoration(
                     hintText: "Enter your full name",
@@ -154,7 +155,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 // Email Field
                 TextField(
-                  controller: controller.emailController,
+                  controller: controller.signupEmailController,
                   keyboardType: TextInputType.emailAddress,
 
                   decoration: InputDecoration(
@@ -200,15 +201,13 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 const SizedBox(height: 8),
 
-                // Password Field
-                // PEHLE: obs() / setState() use ho raha tha.
-                // AB: GetX Obx() use ho raha hai.
+                
                 Obx(
                   () => TextField(
-                    controller: controller.passwordController,
+                    controller: controller.signupPasswordController,
 
                     obscureText:
-                        controller.isPasswordHidden.value,
+                        controller.isSignupPasswordHidden.value,
 
                     decoration: InputDecoration(
                       hintText: "Create a password",
@@ -216,11 +215,11 @@ class _SignupScreenState extends State<SignupScreen> {
                       fillColor: AppColors.surface,
 
                       suffixIcon: IconButton(
-                        // GetX Controller method
-                        onPressed: controller.togglePassword,
+                        
+                        onPressed: controller.toggleSignupPassword,
 
                         icon: Icon(
-                          controller.isPasswordHidden.value
+                          controller.isSignupPasswordHidden.value
                               ? Icons.visibility_off
                               : Icons.visibility,
                           color: AppColors.mutedText,
@@ -269,7 +268,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 // Confirm Password Field
                 Obx(
                   () => TextField(
-                    controller: controller.confirmPasswordController,
+                    controller: controller.signupConfirmPasswordController,
 
                     obscureText:
                         controller.isConfirmPasswordHidden.value,
@@ -324,8 +323,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   height: 54,
 
                   child: ElevatedButton(
-                    // PEHLE: Signup functionality baad mein add karni thi.
-                    // AB: Signup logic Controller mein hai.
+                   
                     onPressed: controller.signup,
 
                     style: ElevatedButton.styleFrom(
@@ -366,8 +364,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
 
                       TextButton(
-                        // PEHLE: Login navigation baad mein connect karni thi.
-                        // AB: Get.back() previous screen par le jayega.
+                       
                         onPressed: () {
                           Get.back();
                         },
